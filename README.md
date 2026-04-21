@@ -2,9 +2,13 @@
 
 ![Python](https://img.shields.io/badge/python-3.10+-blue) ![License](https://img.shields.io/badge/license-Apache%202.0-green) ![cadenza-lab](https://img.shields.io/badge/cadenza--lab-latest-orange)
 
-**cadenza-teleop** gives you **real-time WASD keyboard control** over a cadenza Go1 or G1 robot in under a minute of setup. Every keypress dispatches a cadenza action through a **background worker thread**, so the robot responds immediately without blocking the UI. A live terminal dashboard (powered by [Rich](https://github.com/Textualize/rich)) shows your current speed, what action is executing, e-stop status, and a rolling command history — making it easy to see exactly what the robot is doing at all times.
+**cadenza-teleop** gives you **real-time WASD keyboard control** over a cadenza Go1 or G1 robot in under a minute of setup. **Hold `W`/`S`** for continuous forward/backward movement — the robot keeps walking until you release, then lands the current step and stands to settle. **`A`/`D`** turn the robot in the target direction then walk forward in one smooth motion. Every keypress dispatches through a **background worker thread**, so input never blocks the UI. A live [Rich](https://github.com/Textualize/rich) dashboard shows speed, held keys, the executing action, e-stop status, and a rolling command history.
 
 ---
+
+**Go1 quadruped** — terminal panel on the left shows each keypress and the executing cadenza action alongside the sim:
+
+![demo](demo.gif)
 
 ## Install
 
@@ -28,9 +32,9 @@ mjpython teleop.py --speed 2.0             # custom starting speed
 
 | Key | Action |
 |---|---|
-| `W` | Walk forward |
-| `S` | Walk backward |
-| `A` / `D` | Turn left / right |
+| `W` | Walk forward **(hold for continuous)** |
+| `S` | Walk backward **(hold for continuous)** |
+| `A` / `D` | Turn in direction + walk forward |
 | `Q` / `E` | Sidestep left / right |
 | `T` | Trot |
 | `G` | Stand up |
@@ -49,8 +53,10 @@ mjpython teleop.py --speed 2.0             # custom starting speed
 
 ## How it works
 
+- **Hold `W`/`S`**: the background worker continuously issues `walk_forward`/`walk_backward` steps while the key is held. On release, it completes the in-progress step and issues `stand()` to settle the robot before going idle.
+- **`A`/`D`**: queues `turn_left()` + `walk_forward()` as a single sequence, so the robot pivots and strides in one motion.
 - A **background worker thread** drains a 1-deep command queue and calls `robot.run()`, keeping input latency minimal without flooding the robot with queued commands.
-- A **[Rich](https://github.com/Textualize/rich) live panel** shows current speed (with a visual fill bar), the executing action, e-stop status, and a rolling command history.
+- A **[Rich](https://github.com/Textualize/rich) live panel** shows current speed, held keys, the executing action, e-stop status, and a rolling command history.
 - Speed stays pinned at your last `+` / `-` value across the whole session.
 
 ---
